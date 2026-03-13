@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Martin Gayot — Financial Analyst | Flock Safety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:  #080F1E;
+  --navy2: #0D1A30;
+  --navy3: #132240;
+  --navy4: #1A3060;
+  --cyan:  #0AB8A8;
+  --cyan2: #06D4BF;
+  --cyan3: #3EEEDD;
+  --cyan4: rgba(10,184,168,.12);
+  --dim:   rgba(10,184,168,.04);
+  --line:  rgba(10,184,168,.15);
+  --line2: rgba(10,184,168,.06);
+  --text:  #E8F4F2;
+  --muted: rgba(232,244,242,.4);
+  --mono:  'IBM Plex Mono', monospace;
+  --syne:  'Syne', sans-serif;
+  --serif: 'Fraunces', serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  font-family:var(--mono);
+  background:var(--navy);
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* Scanline overlay */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,transparent 2px,
+    rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px
+  );
+  pointer-events:none;z-index:1000;
+}
+
+/* Grid bg */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(var(--line2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line2) 1px, transparent 1px);
+  background-size:48px 48px;
+  pointer-events:none;z-index:0;
+}
+
+/* Custom cursor */
+#cur{width:6px;height:6px;background:var(--cyan);border-radius:50%;
+  position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);
+  transition:opacity .2s}
+#cur-r{width:28px;height:28px;border:1px solid rgba(10,184,168,.4);border-radius:50%;
+  position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);
+  transition:all .12s ease}
+#cur-cross-h,#cur-cross-v{position:fixed;pointer-events:none;z-index:9997;
+  background:rgba(10,184,168,.2)}
+#cur-cross-h{height:1px;width:60px;transform:translate(-50%,-50%)}
+#cur-cross-v{width:1px;height:60px;transform:translate(-50%,-50%)}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:500;
+  height:48px;
+  background:rgba(8,15,30,.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;
+}
+.nav-id{
+  font-family:var(--syne);font-size:.72rem;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--cyan);
+}
+.nav-links{display:flex;gap:0}
+.nav-links a{
+  font-family:var(--mono);font-size:.58rem;color:var(--muted);
+  padding:.25rem .75rem;text-decoration:none;
+  border-left:1px solid var(--line2);
+  letter-spacing:.5px;text-transform:uppercase;
+  transition:color .15s;
+}
+.nav-links a:hover{color:var(--cyan)}
+.nav-status{
+  font-family:var(--mono);font-size:.58rem;color:var(--cyan);
+  display:flex;align-items:center;gap:.5rem;
+}
+.blink{animation:blink 1.2s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* WRAPPER */
+.wrap{position:relative;z-index:10;max-width:900px;margin:0 auto;padding:0 2.5rem}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;padding-top:48px;
+  position:relative;
+}
+.hero-tag{
+  font-family:var(--mono);font-size:.62rem;color:var(--cyan);
+  letter-spacing:2.5px;text-transform:uppercase;
+  display:flex;align-items:center;gap:.75rem;margin-bottom:2rem;
+  opacity:0;animation:fadeUp .7s .1s ease forwards;
+}
+.hero-tag::before{content:'';width:28px;height:1px;background:var(--cyan)}
+
+.hero h1{
+  font-family:var(--syne);font-size:clamp(3.5rem,9vw,6.5rem);
+  font-weight:800;line-height:.95;
+  color:var(--text);
+  letter-spacing:-2px;
+  opacity:0;animation:fadeUp .8s .2s ease forwards;
+  margin-bottom:1.5rem;
+}
+.hero h1 .accent{
+  color:transparent;
+  -webkit-text-stroke:1px var(--cyan);
+}
+
+.hero-sub{
+  font-family:var(--serif);font-style:italic;font-size:1.1rem;
+  color:var(--muted);line-height:1.7;
+  max-width:540px;
+  opacity:0;animation:fadeUp .8s .35s ease forwards;
+  margin-bottom:2.5rem;
+}
+
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:1.5rem;
+  font-family:var(--mono);font-size:.62rem;color:var(--muted);
+  opacity:0;animation:fadeUp .8s .45s ease forwards;
+  margin-bottom:3rem;
+}
+.hero-meta span{display:flex;align-items:center;gap:.4rem}
+.hero-meta span::before{content:'';width:5px;height:1px;background:var(--cyan3)}
+
+/* Stats bar */
+.stat-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--line);
+  background:var(--dim);
+  opacity:0;animation:fadeUp .8s .55s ease forwards;
+}
+.stat{
+  padding:1.25rem 1.5rem;
+  border-right:1px solid var(--line);
+  position:relative;overflow:hidden;
+}
+.stat:last-child{border:none}
+.stat::before{
+  content:'';position:absolute;bottom:0;left:0;
+  width:100%;height:2px;background:var(--cyan4);
+}
+.stat-val{
+  font-family:var(--syne);font-size:1.6rem;font-weight:800;
+  color:var(--cyan2);line-height:1;margin-bottom:.35rem;
+}
+.stat-lbl{
+  font-family:var(--mono);font-size:.52rem;
+  color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;
+}
+
+/* Scroll indicator */
+.scroll-hint{
+  position:absolute;bottom:2.5rem;left:2.5rem;
+  font-family:var(--mono);font-size:.55rem;color:var(--muted);
+  display:flex;align-items:center;gap:.5rem;
+  opacity:0;animation:fadeUp .8s .8s ease forwards;
+}
+.scroll-line{
+  width:1px;height:32px;background:linear-gradient(to bottom,var(--cyan),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{0%,100%{opacity:.3}50%{opacity:1}}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:none}
+}
+
+/* SECTIONS */
+section{padding:5rem 0;border-top:1px solid var(--line2)}
+
+.sec-label{
+  display:flex;align-items:center;gap:1rem;margin-bottom:3rem;
+}
+.sec-num{
+  font-family:var(--mono);font-size:.58rem;color:var(--cyan);
+  background:var(--cyan4);border:1px solid var(--line);
+  padding:.2rem .5rem;
+}
+.sec-title{
+  font-family:var(--syne);font-size:.75rem;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--muted);
+}
+.sec-line{flex:1;height:1px;background:var(--line2)}
+
+/* SUMMARY */
+.summary-text{
+  font-family:var(--serif);font-size:1.05rem;font-style:italic;
+  color:rgba(232,244,242,.75);line-height:1.9;
+  border-left:2px solid var(--cyan);
+  padding-left:1.75rem;max-width:680px;
+}
+
+/* EXPERIENCE */
+.exp-grid{display:flex;flex-direction:column;gap:0}
+.exp-item{
+  display:grid;grid-template-columns:140px 1fr;
+  gap:0;
+  border-bottom:1px solid var(--line2);
+  padding:2rem 0;
+  position:relative;
+}
+.exp-item:first-child{padding-top:0}
+.exp-item::before{
+  content:'';
+  position:absolute;left:140px;top:0;bottom:0;
+  width:1px;background:var(--line2);
+}
+.exp-left{padding-right:2rem;padding-top:.15rem}
+.exp-dt{
+  font-family:var(--mono);font-size:.6rem;color:var(--cyan);
+  line-height:1.6;margin-bottom:.5rem;
+}
+.exp-tag{
+  font-family:var(--mono);font-size:.52rem;color:var(--muted);
+  background:var(--dim);border:1px solid var(--line2);
+  padding:.15rem .4rem;display:inline-block;margin-top:.35rem;
+}
+.exp-right{padding-left:2rem}
+.exp-role{
+  font-family:var(--syne);font-size:1rem;font-weight:700;
+  color:var(--text);margin-bottom:.3rem;
+}
+.exp-co{
+  font-family:var(--mono);font-size:.62rem;color:var(--cyan);
+  margin-bottom:.85rem;letter-spacing:.3px;
+}
+.exp-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1rem}
+.chip{
+  font-family:var(--mono);font-size:.52rem;
+  padding:.18rem .55rem;
+  border:1px solid var(--line);color:var(--muted);
+  background:var(--dim);
+}
+.chip.hi{border-color:rgba(10,184,168,.35);color:var(--cyan3);background:var(--cyan4)}
+.exp-ul{list-style:none}
+.exp-ul li{
+  font-family:var(--mono);font-size:.72rem;color:rgba(232,244,242,.65);
+  line-height:1.85;padding:.2rem 0;
+  padding-left:1rem;position:relative;
+}
+.exp-ul li::before{
+  content:'';position:absolute;left:0;top:.85em;
+  width:5px;height:1px;background:var(--cyan);
+}
+
+/* SKILLS */
+.skills-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--line2);border:1px solid var(--line2);
+}
+.sk{background:var(--navy);padding:1.5rem}
+.sk-title{
+  font-family:var(--mono);font-size:.55rem;color:var(--cyan);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:1rem;
+}
+.sk-items{display:flex;flex-direction:column;gap:.35rem}
+.sk-item{
+  font-family:var(--mono);font-size:.66rem;color:rgba(232,244,242,.6);
+  padding:.3rem 0;border-bottom:1px solid var(--line2);
+  display:flex;align-items:center;gap:.6rem;
+}
+.sk-item:last-child{border:none}
+.sk-item::before{
+  content:'';width:4px;height:4px;border-radius:50%;
+  background:var(--line);flex-shrink:0;
+}
+.sk-item.hi{color:var(--cyan3)}
+.sk-item.hi::before{background:var(--cyan)}
+
+/* EDUCATION */
+.edu-row{
+  display:grid;grid-template-columns:140px 1fr;gap:0;
+  border-bottom:1px solid var(--line2);padding:1.75rem 0;
+  position:relative;
+}
+.edu-row::before{
+  content:'';position:absolute;left:140px;top:0;bottom:0;
+  width:1px;background:var(--line2);
+}
+.edu-row:first-child{padding-top:0}
+.edu-row:last-child{border:none}
+.edu-dt{
+  font-family:var(--mono);font-size:.6rem;color:var(--muted);
+  padding-right:2rem;padding-top:.15rem;
+}
+.edu-body{padding-left:2rem}
+.edu-deg{
+  font-family:var(--syne);font-size:.92rem;font-weight:700;
+  color:var(--text);margin-bottom:.25rem;
+}
+.edu-school{font-family:var(--mono);font-size:.62rem;color:var(--cyan);margin-bottom:.5rem}
+.edu-note{font-family:var(--mono);font-size:.65rem;color:var(--muted);line-height:1.7}
+
+/* CONTACT */
+.contact-strip{
+  border:1px solid var(--line);background:var(--dim);
+  padding:2.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1.5rem;
+  margin-bottom:3rem;
+}
+.cs-l{font-family:var(--serif);font-style:italic;font-size:1rem;
+  color:var(--muted);}
+.cs-l strong{color:var(--text);font-style:normal}
+.cs-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.cs-btn{
+  font-family:var(--mono);font-size:.62rem;
+  padding:.5rem 1.25rem;
+  border:1px solid var(--line);color:var(--muted);
+  text-decoration:none;transition:all .15s;
+  letter-spacing:.3px;
+}
+.cs-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.cs-btn.prim{border-color:var(--cyan);color:var(--cyan);background:var(--cyan4)}
+.cs-btn.prim:hover{background:rgba(10,184,168,.2)}
+
+footer{
+  border-top:1px solid var(--line2);
+  padding:1.25rem 0;
+  display:flex;justify-content:space-between;align-items:center;
+}
+footer p{font-family:var(--mono);font-size:.5rem;color:rgba(232,244,242,.15);
+  letter-spacing:.8px;text-transform:uppercase}
+
+/* Reveal */
+.reveal{opacity:0;transform:translateY(18px);
+  transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}
+.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+@media(max-width:640px){
+  .wrap{padding:0 1.25rem}
+  .exp-item,.edu-row{grid-template-columns:1fr}
+  .exp-item::before,.edu-row::before{display:none}
+  .exp-right,.edu-body{padding-left:0;margin-top:.75rem}
+  .stat-bar{grid-template-columns:1fr 1fr}
+  .skills-grid{grid-template-columns:1fr}
+  .hero h1{font-size:clamp(2.5rem,12vw,4rem)}
+}
+</style>
+</head>
+<body>
+<div id="cur"></div>
+<div id="cur-r"></div>
+<div id="cur-cross-h"></div>
+<div id="cur-cross-v"></div>
+
+<nav>
+  <div class="nav-id">MG · Flock Safety</div>
+  <div class="nav-links">
+    <a href="#summary">Summary</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#education">Education</a>
+  </div>
+  <div class="nav-status"><span class="blink">◆</span> Financial Analyst · 2026</div>
+</nav>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">Financial Analyst · Strategic Finance · Flock Safety Application</div>
+    <h1>Martin<br><span class="accent">Gayot</span></h1>
+    <div class="hero-sub">
+      Strategic finance and FP&A professional who builds models from scratch, owns operational variance analysis, and partners with leadership to make high-impact decisions in high-growth environments.
+    </div>
+    <div class="hero-meta">
+      <span>martinhgayot@outlook.com</span>
+      <span>+1 817-718-1588</span>
+      <span>Remote / EST</span>
+      <span>U.S. Work Authorized</span>
+      <span>No Sponsorship Required</span>
+    </div>
+    <div class="stat-bar">
+      <div class="stat"><div class="stat-val">7+</div><div class="stat-lbl">Yrs Finance</div></div>
+      <div class="stat"><div class="stat-val">Big 4</div><div class="stat-lbl">Deloitte LU</div></div>
+      <div class="stat"><div class="stat-val">EDLC</div><div class="stat-lbl">Excel Cert.</div></div>
+      <div class="stat"><div class="stat-val">FR·EN·ES</div><div class="stat-lbl">Languages</div></div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <section id="summary">
+    <div class="sec-label reveal"><span class="sec-num">01</span><span class="sec-title">Summary</span><div class="sec-line"></div></div>
+    <div class="summary-text reveal d1">
+      Strategic finance and FP&A professional with 7+ years of experience building financial models from scratch, owning BvA and variance analysis processes, tracking operational KPIs, and partnering with cross-functional leadership at high-growth companies. Background includes a publicly traded technology company, Big 4 consulting, and financial services. EDLC-certified Advanced Excel practitioner. Power BI for data visualization. Fast learner in new data and FP&A platforms. Remote-capable, EST-aligned, U.S. work authorized.
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience">
+    <div class="sec-label reveal"><span class="sec-num">02</span><span class="sec-title">Experience</span><div class="sec-line"></div></div>
+    <div class="exp-grid">
+
+      <div class="exp-item reveal d1">
+        <div class="exp-left">
+          <div class="exp-dt">Oct 2024<br>Jan 2026</div>
+          <div class="exp-tag">Remote · TX</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-role">Strategic Finance &amp; FP&amp;A Advisor</div>
+          <div class="exp-co">// GUARDIAN LIFE · TEXAS, USA</div>
+          <div class="exp-chips">
+            <span class="chip hi">BvA Ownership</span>
+            <span class="chip hi">Cash Flow Modeling</span>
+            <span class="chip hi">Headcount Recon</span>
+            <span class="chip">Close Accruals</span>
+            <span class="chip">VBA Automation</span>
+            <span class="chip">Power Query</span>
+          </div>
+          <ul class="exp-ul">
+            <li>Owned monthly BvA preparation — tracking actuals vs. budget and forecast across operational cost lines, with driver commentary for finance and operations leadership.</li>
+            <li>Maintained rolling cash flow models, incorporating actuals and operational inputs to provide weekly cash burn guidance to Corporate FP&A.</li>
+            <li>Owned headcount reconciliation — tracking headcount against approved hiring checkbook, validating changes with HR, and maintaining accuracy across monthly reporting cycles.</li>
+            <li>Supported month-end close: expense accruals, reclassifications, and prepaid schedules for accurate period-end close.</li>
+            <li>Built financial models from scratch and automated Excel workflows using Power Query and VBA, improving forecasting accuracy and reducing manual processing time.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exp-item reveal d2">
+        <div class="exp-left">
+          <div class="exp-dt">Jan 2022<br>Sep 2024</div>
+          <div class="exp-tag">Publicly Traded</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-role">Strategic Finance &amp; FP&amp;A Analyst</div>
+          <div class="exp-co">// VACASA · HIGH-GROWTH TECHNOLOGY COMPANY</div>
+          <div class="exp-chips">
+            <span class="chip hi">Growth Modeling</span>
+            <span class="chip hi">Ops Finance</span>
+            <span class="chip hi">Oracle / NetSuite</span>
+            <span class="chip">Power BI</span>
+            <span class="chip">SQL</span>
+            <span class="chip">Salesforce</span>
+          </div>
+          <ul class="exp-ul">
+            <li>Built core financial models from scratch supporting operations forecasting, headcount planning, and cash flow visibility across a high-growth, multi-region publicly traded technology company.</li>
+            <li>Owned monthly BvA for Operations — tracking actuals across headcount, labor, and OpEx, identifying trends and anomalies, and presenting findings to operations and finance leadership.</li>
+            <li>Maintained weekly cash flow model for Operations, partnering with Corporate FP&A to provide updated cash burn guidance and forward-looking cost projections.</li>
+            <li>Owned headcount reconciliation — reviewed Operations hiring checkbook monthly, validated active headcount against HR systems and budget, and flagged variances before close.</li>
+            <li>Built Power BI dashboards and SQL-driven reports to track operational KPIs and cost performance, self-sourcing data across Oracle/NetSuite, Salesforce, and BI systems.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exp-item reveal d3">
+        <div class="exp-left">
+          <div class="exp-dt">Jul 2019<br>Nov 2020</div>
+          <div class="exp-tag">Big 4 · EU</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-role">Financial Analyst — Audit &amp; Advisory</div>
+          <div class="exp-co">// DELOITTE · LUXEMBOURG · BIG 4</div>
+          <div class="exp-chips">
+            <span class="chip hi">Big 4 Standards</span>
+            <span class="chip">IFRS · Lux GAAP</span>
+            <span class="chip">Multi-Entity</span>
+            <span class="chip">Executive Reporting</span>
+          </div>
+          <ul class="exp-ul">
+            <li>Built financial models and variance analyses for CFOs and executives at PE and AIF fund clients, applying Big 4 analytical rigor and data integrity standards.</li>
+            <li>Supported month-end close and reconciliation workflows across complex multi-entity structures under IFRS and Luxembourg GAAP.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="exp-item reveal d4">
+        <div class="exp-left">
+          <div class="exp-dt">Jan 2017<br>Nov 2017</div>
+          <div class="exp-tag">Contract · EU</div>
+        </div>
+        <div class="exp-right">
+          <div class="exp-role">Finance &amp; Operations Analyst</div>
+          <div class="exp-co">// FIRST LAW INTERNATIONAL · BELGIUM</div>
+          <div class="exp-chips">
+            <span class="chip">KPI Reporting</span>
+            <span class="chip">Multi-Entity</span>
+            <span class="chip">Data Management</span>
+          </div>
+          <ul class="exp-ul">
+            <li>Prepared monthly financial reports, KPI summaries, and variance analyses supporting management decision-making across multiple European legal entities.</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="sec-label reveal"><span class="sec-num">03</span><span class="sec-title">Skills &amp; Tools</span><div class="sec-line"></div></div>
+    <div class="skills-grid">
+      <div class="sk reveal d1">
+        <div class="sk-title">Strategic Finance</div>
+        <div class="sk-items">
+          <div class="sk-item hi">Financial modeling — built from scratch</div>
+          <div class="sk-item hi">BvA &amp; variance analysis</div>
+          <div class="sk-item hi">Headcount reconciliation</div>
+          <div class="sk-item hi">Cash flow modeling &amp; burn tracking</div>
+          <div class="sk-item">Month-end close support &amp; accruals</div>
+          <div class="sk-item">Forecasting &amp; scenario analysis</div>
+          <div class="sk-item">KPI reporting &amp; ops finance partnering</div>
+          <div class="sk-item">Cross-functional business partnering</div>
+        </div>
+      </div>
+      <div class="sk reveal d2">
+        <div class="sk-title">Technical Stack</div>
+        <div class="sk-items">
+          <div class="sk-item hi">Excel — Power Query · Power Pivot · VBA</div>
+          <div class="sk-item hi">Power BI</div>
+          <div class="sk-item hi">SQL</div>
+          <div class="sk-item hi">Oracle / NetSuite (ERP)</div>
+          <div class="sk-item">Pigment / Adaptive Planning (FP&A tools)</div>
+          <div class="sk-item">Sigma / Tableau (BI tools)</div>
+          <div class="sk-item">Salesforce · Xero · Google Suite</div>
+          <div class="sk-item">IFRS · US GAAP · Luxembourg GAAP</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <div class="sec-label reveal"><span class="sec-num">04</span><span class="sec-title">Education</span><div class="sec-line"></div></div>
+    <div>
+      <div class="edu-row reveal d1">
+        <div class="edu-dt">2019 – 2021</div>
+        <div class="edu-body">
+          <div class="edu-deg">Master in Business Engineering — Finance</div>
+          <div class="edu-school">Solvay Brussels School of Economics &amp; Management (ULB) · Brussels, Belgium</div>
+          <div class="edu-note">Financial modeling, corporate finance, quantitative analysis, strategic decision sciences. EDLC Advanced Excel Certification: Power Query, Power Pivot, VBA automation, scenario modeling.</div>
+        </div>
+      </div>
+      <div class="edu-row reveal d2">
+        <div class="edu-dt">2016 – 2019</div>
+        <div class="edu-body">
+          <div class="edu-deg">Bachelor in Corporate Finance</div>
+          <div class="edu-school">EMLYON Business School + Queen's University (Exchange) · Lyon / Kingston</div>
+          <div class="edu-note">Corporate Finance, Financial Modeling, Quantitative Methods, Strategic Analysis, Budgeting, Risk Management.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section style="border-top:1px solid var(--line2);padding-top:4rem;padding-bottom:0">
+    <div class="contact-strip reveal">
+      <div class="cs-l">Available immediately — <strong>remote, EST, no sponsorship required.</strong></div>
+      <div class="cs-btns">
+        <a href="mailto:martinhgayot@outlook.com" class="cs-btn prim">✉ Email</a>
+        <a href="tel:+18177181588" class="cs-btn">📞 +1 817-718-1588</a>
+        <a href="https://linkedin.com/in/martingayot" class="cs-btn" target="_blank">🔗 LinkedIn</a>
+      </div>
+    </div>
+    <footer>
+      <p>Martin Gayot · Financial Analyst · Flock Safety · 2026</p>
+      <p>Remote · EST · U.S. Work Authorized · No Sponsorship</p>
+    </footer>
+  </section>
+
+</div>
+
+<script>
+// Cursor
+const cur=document.getElementById('cur');
+const curR=document.getElementById('cur-r');
+const curH=document.getElementById('cur-cross-h');
+const curV=document.getElementById('cur-cross-v');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  curH.style.left=mx+'px';curH.style.top=my+'px';
+  curV.style.left=mx+'px';curV.style.top=my+'px';
+});
+(function tick(){
+  rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(tick);
+})();
+
+// Scroll reveals
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+},{threshold:.07});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// Nav active state
+const sections=document.querySelectorAll('section[id]');
+const links=document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll',()=>{
+  let cur2='';
+  sections.forEach(s=>{
+    if(window.scrollY>=s.offsetTop-120)cur2=s.id;
+  });
+  links.forEach(l=>{
+    l.style.color=l.getAttribute('href')==='#'+cur2?'var(--cyan)':'';
+  });
+},{passive:true});
+</script>
+</body>
+</html>
